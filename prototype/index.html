@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HELLGATE: SHENZHEN — C Tower Whitebox</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#171c1b;color:#e8e8df;font:14px system-ui}canvas{display:block}
+#hud{position:fixed;z-index:2;top:12px;left:12px;padding:12px 14px;background:#101614dd;border:1px solid #56615b;min-width:260px}
+#hud b{letter-spacing:.08em}#objective{color:#d8b98a;margin-top:8px;max-width:340px}
+#help{position:fixed;bottom:12px;right:12px;background:#101614dd;padding:10px 13px;line-height:1.7;color:#d6d9d2}
+#reticle{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;font-size:20px}
+#intro{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:#080b0aee}
+#intro section{max-width:620px;padding:26px 30px;background:#1c2521;border:1px solid #66756b}
+button{padding:12px 22px;background:#77513b;color:white;border:0;font-weight:700;cursor:pointer}
+#toast{position:fixed;top:22%;left:50%;transform:translateX(-50%);background:#111d;padding:10px 18px;opacity:0;transition:opacity .2s}
+</style>
+</head><body>
+<div id="hud"><b>HELLGATE : SHENZHEN / CH01 WHITEBOX</b><div id="area">科兴科学园 · C座入口</div><div>生命 <span id="hp">100</span>　弹药 <span id="ammo">30</span>　击杀 <span id="kills">0</span></div><div id="objective">目标：进入C座</div></div>
+<div id="reticle">+</div><div id="toast"></div>
+<div id="help">WASD 移动 · 鼠标视角 · 左键射击<br>V 第一/第三人称 · Shift 冲刺 · Space 跳跃<br>F 近战/盾击 · E 互动 · R 换弹 · Esc 释放鼠标</div>
+<div id="intro"><section><h1>暗黑之门：深圳</h1><h2>CH01 · C座突围 / 全3D关卡白盒</h2><p>入口门厅 → 电梯上二楼 → 办公区与会议室 → 破窗坠落 → 中庭Boss → 地铁站口。</p><p>当前版本为程序化灰盒。科兴建筑尺寸为玩法占位参数，并非实测复刻。</p><button id="start">进入战区</button></section></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x69716b);scene.fog=new THREE.Fog(0x69716b,34,115);
+const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,180);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.shadowMap.enabled=true;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xcbd1c9,0x202522,1.6));const sun=new THREE.DirectionalLight(0xd4d0c4,2.0);sun.position.set(-20,35,20);sun.castShadow=true;scene.add(sun);
+const mat=(c,r=.82,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const concrete=mat(0x777c75),glass=mat(0x52615e,.32,.55),floorMat=mat(0x414743),deskMat=mat(0x554f45),dark=mat(0x252c29),hell=mat(0x4a2925,.65,.12),metal=mat(0x343e3d,.4,.7),glow=new THREE.MeshStandardMaterial({color:0x39849a,emissive:0x15566b,emissiveIntensity:1.3});
+const solids=[],enemies=[];function cube(x,y,z,w,h,d,m,collide=true){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);if(collide)solids.push(new THREE.Box3().setFromObject(o));return o}
+function floor(x,z,w,d,m=floorMat){cube(x,-.12,z,w,.24,d,m,false)}
+function wall(x,y,z,w,h,d,m=concrete){return cube(x,y,z,w,h,d,m,true)}
+// Ground / ruined contemporary business park
+floor(0,18,90,130);floor(0,-38,42,40);
+function officeBlock(x,z,w,d,h){wall(x,h/2,z,w,h,d,glass);for(let y=3;y<h;y+=3.6)cube(x,y,z,w+.08,.12,d+.08,concrete,false);cube(x,h+.12,z,w+.4,.24,d+.4,concrete,false)}
+officeBlock(-29,-4,17,48,25);officeBlock(29,-2,17,48,29);
+// C tower entry lobby shell
+wall(-10,2,-38,.5,4,18);wall(10,2,-38,.5,4,18);wall(0,2,-47,20,4,.5);wall(-7,2,-29,6,4,.5);wall(7,2,-29,6,4,.5);
+cube(0,2,-47,4,4,.15,glass,false);cube(0,1.5,-29,3,3,.18,glass,false);
+// Elevator and shaft, with platform as interactive ride
+wall(-2.3,2,-40, .25,4,5,metal);wall(2.3,2,-40,.25,4,5,metal);wall(0,4,-40,4.8,.25,5,metal);
+const lift=new THREE.Group();const liftBase=new THREE.Mesh(new THREE.BoxGeometry(3.2,.22,3.2),metal);liftBase.position.y=.2;lift.add(liftBase);const liftRoof=new THREE.Mesh(new THREE.BoxGeometry(3.2,.16,3.2),metal);liftRoof.position.y=3.2;lift.add(liftRoof);const liftLamp=new THREE.Mesh(new THREE.BoxGeometry(.5,.06,.08),glow);liftLamp.position.set(0,2.8,-1.5);lift.add(liftLamp);lift.position.set(0,0,-40);scene.add(lift);
+// Second floor is an enclosed office wing north of lobby; lift exits to it.
+const deck=new THREE.Mesh(new THREE.BoxGeometry(32,.35,34),concrete);deck.position.set(0,4.2,-7);deck.receiveShadow=true;scene.add(deck);
+wall(-16,6,-7,.5,4,34);wall(16,6,-7,.5,4,34);wall(0,6,10,32,4,.5);wall(-10,6,-24,12,4,.5);wall(10,6,-24,12,4,.5);
+// office partitions and meeting rooms
+wall(-8,5.7,-1,.18,3,14,glass);wall(8,5.7,-1,.18,3,14,glass);
+wall(-12,5.7,-15,8,3,.18,glass);wall(-12,5.7,-7,8,3,.18,glass);wall(12,5.7,-15,8,3,.18,glass);wall(12,5.7,-7,8,3,.18,glass);
+for(const x of [-12,12]){cube(x,5.05,-11,5,.18,2,deskMat);for(const dx of [-1.8,1.8])cube(x+dx,4.65,-11,.15,.8,.15,metal,false);for(const z of [-13,-9])cube(x,4.65,z,1.2,.9,.55,deskMat,false)}
+// office desks/cubicles
+for(const x of [-5,0,5])for(const z of [-4,3]){cube(x,5.05,z,3,.18,1.5,deskMat);cube(x,5.55,z,1.2,.7,.08,dark,false)}
+// window wall / breach
+const breach=wall(-15.8,6,3, .35,3,5,glass); 
+// courtyard and station forecourt
+floor(0,30,62,35);for(const x of [-28,28])officeBlock(x,28,8,26,18);
+for(const x of [-10,10])cube(x,.7,27,7,1.4,1.2,concrete);
+wall(0,2,47,14,4,.6,concrete);cube(0,3,46.65,5,.7,.1,mat(0x245f51),false);cube(0,1.1,52,.8,2.2,.8,glow,false);
+// player, industrial demon-energy firearm
+const player=new THREE.Group();const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.38,.85,4,8),dark);torso.position.y=1.05;player.add(torso);const head=new THREE.Mesh(new THREE.SphereGeometry(.22,12,10),mat(0x8d806f));head.position.y=1.8;player.add(head);
+const weapon=new THREE.Group();const receiver=new THREE.Mesh(new THREE.BoxGeometry(.42,.42,1.35),metal);receiver.position.set(.42,1.25,-.48);weapon.add(receiver);const core=new THREE.Mesh(new THREE.CylinderGeometry(.18,.18,.65,12),glow);core.rotation.x=Math.PI/2;core.position.set(.42,1.34,-.5);weapon.add(core);for(const x of [.18,.66]){const rail=new THREE.Mesh(new THREE.BoxGeometry(.05,.06,1.25),concrete);rail.position.set(x,1.5,-.55);weapon.add(rail)}player.add(weapon);player.position.set(0,0,-54);scene.add(player);
+let yaw=0,pitch=0,first=false,active=false,locked=false,hp=100,ammo=30,kills=0,stage=0,grounded=true,vy=0,invuln=0,reload=false,liftMoving=false,liftDone=false,falling=false,bossSpawned=false;const keys={};let toastTimer;
+function toast(s){const el=document.getElementById('toast');el.textContent=s;el.style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.opacity=0,1400)}
+function ui(){document.getElementById('hp').textContent=hp;document.getElementById('ammo').textContent=ammo;document.getElementById('kills').textContent=kills;document.getElementById('area').textContent=['科兴科学园 · C座入口','C座电梯厅','C座二层办公区','C座二层 · 会议室','园区中庭','科兴站入口','任务完成'][stage];document.getElementById('objective').textContent=['目标：进入C座并前往电梯','目标：乘坐电梯抵达二楼（靠近电梯按 E）','目标：清除二层办公区感染体','目标：调查会议室并清除伏击者','目标：击败中庭Boss','目标：抵达科兴站入口并进入站内','任务完成：通道已建立'][stage]}
+function spawn(type,x,y,z,hpVal=3){const g=new THREE.Group();const shell=new THREE.Mesh(type===2?new THREE.DodecahedronGeometry(.85,1):new THREE.IcosahedronGeometry(type===1?.65:.7,1),type===2?metal:hell);shell.position.y=type===2?1.05:.8;g.add(shell);if(type===1){const jaw=new THREE.Mesh(new THREE.ConeGeometry(.25,.7,6),hell);jaw.position.set(0,1.6,0);g.add(jaw)}if(type===2){const plate=new THREE.Mesh(new THREE.BoxGeometry(1.5,.45,1.05),metal);plate.position.y=1.7;g.add(plate)}g.position.set(x,y,z);scene.add(g);enemies.push({g,type,hp:hpVal,alive:true,cd:1});return g}
+function waveOffice(){spawn(0,-5,4,-4,2);spawn(0,5,4,-2,2);spawn(1,12,4,-11,3)}
+function spawnBoss(){if(bossSpawned)return;bossSpawned=true;spawn(2,0,0,23,22);toast('警告：重型目标进入中庭')}
+function moveBlocked(p){const v=new THREE.Vector3(p.x,p.y+1,p.z);return solids.some(b=>b.distanceToPoint(v)<.62)}
+function attack(){if(!locked||!active||ammo<=0||reload)return;ammo--;ui();const dir=new THREE.Vector3();camera.getWorldDirection(dir);const ray=new THREE.Raycaster(camera.position,dir,0,32);const targets=enemies.filter(e=>e.alive).flatMap(e=>e.g.children);const hit=ray.intersectObjects(targets)[0];if(hit){const e=enemies.find(e=>e.alive&&e.g===hit.object.parent);if(e){e.hp-=e.type===2?1:2;if(e.hp<=0){e.alive=false;scene.remove(e.g);kills++;ui();if(e.type===2)toast('重型目标已消灭')}}}}
+function melee(){if(!active)return;const p=new THREE.Vector3(player.position.x,0,player.position.z);let target=null,dist=2.5;for(const e of enemies.filter(e=>e.alive)){const d=p.distanceTo(new THREE.Vector3(e.g.position.x,0,e.g.position.z));if(d<dist){dist=d;target=e}}if(target){target.hp-=target.type===2?2:3;if(target.hp<=0){target.alive=false;scene.remove(target.g);kills++;ui()}toast('近战命中')}}
+addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyV')first=!first;if(e.code==='KeyF')melee();if(e.code==='KeyR'&&!reload&&ammo<30){reload=true;setTimeout(()=>{ammo=30;reload=false;ui()},900)}if(e.code==='KeyE'&&stage===1&&!liftMoving){liftMoving=true;toast('电梯上行中');setTimeout(()=>{lift.position.y=4.2;player.position.y=4.2;player.position.z=-40;liftMoving=false;liftDone=true;stage=2;ui();waveOffice()},2300)}if(e.code==='KeyE'&&stage===3){stage=4;spawnBoss();ui()}if(e.code==='KeyE'&&stage===5){stage=6;ui()}});addEventListener('keyup',e=>keys[e.code]=false);
+renderer.domElement.addEventListener('click',()=>{if(active&&!locked)renderer.domElement.requestPointerLock()});document.addEventListener('pointerlockchange',()=>locked=document.pointerLockElement===renderer.domElement);document.addEventListener('mousemove',e=>{if(locked){yaw-=e.movementX*.002;pitch=THREE.MathUtils.clamp(pitch-e.movementY*.002,-.9,.9)}});document.addEventListener('mousedown',e=>{if(e.button===0)attack()});
+function update(dt){if(!active)return;invuln=Math.max(0,invuln-dt);if(stage===0&&player.position.z>-46){stage=1;ui();toast('C座入口：电梯厅在前方')}
+const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw)),move=new THREE.Vector3();if(keys.KeyW)move.add(forward);if(keys.KeyS)move.sub(forward);if(keys.KeyA)move.sub(right);if(keys.KeyD)move.add(right);if(move.lengthSq()){move.normalize().multiplyScalar((keys.ShiftLeft?7.2:4.5)*dt);const next=player.position.clone().add(move);if(!moveBlocked(next))player.position.copy(next)}
+if(keys.Space&&grounded){vy=6;grounded=false}vy-=17*dt;player.position.y+=vy*dt;if(player.position.y<0){player.position.y=0;vy=0;grounded=true}
+for(const e of enemies.filter(e=>e.alive)){const d=player.position.clone().sub(e.g.position),dist=d.length();e.cd-=dt;if(dist<24&&dist>1.4){d.y=0;d.normalize();e.g.position.addScaledVector(d,dt*(e.type===2?1.15:2.0))}if(dist<1.7&&e.cd<=0&&invuln<=0){hp=Math.max(0,hp-(e.type===2?22:12));invuln=.8;ui();e.cd=1.2;if(hp<=0){active=false;toast('人员失联：刷新页面重新开始')}}}
+if(stage===2&&enemies.length&&enemies.every(e=>!e.alive)){stage=3;ui();spawn(1,11,4,-12,4);toast('会议室有动静：调查东侧房间')}
+if(stage===3&&enemies.filter(e=>e.alive).length===0&&player.position.x>7&&player.position.z<-9){stage=4;ui();toast('重型冲撞者击穿幕墙！');falling=true;setTimeout(()=>{player.position.set(0,0,13);falling=false;stage=5;ui();spawnBoss()},1600)}
+if(stage===4&&enemies.filter(e=>e.alive).length===0){stage=5;ui()}
+if(stage===5&&player.position.z>43){stage=6;ui()}
+if(first){camera.position.set(player.position.x,player.position.y+1.55,player.position.z);camera.rotation.order='YXZ';camera.rotation.set(pitch,yaw,0)}else{const target=new THREE.Vector3(player.position.x-Math.sin(yaw)*5,player.position.y+2.8,player.position.z+Math.cos(yaw)*5);camera.position.lerp(target,.18);camera.lookAt(player.position.x,player.position.y+1.3,player.position.z)}}
+let last=performance.now();function loop(t){requestAnimationFrame(loop);const dt=Math.min((t-last)/1000,.04);last=t;update(dt);renderer.render(scene,camera)}requestAnimationFrame(loop);
+document.getElementById('start').onclick=()=>{document.getElementById('intro').remove();active=true;ui();toast('进入战区')};
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script></body></html>
