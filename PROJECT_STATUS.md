@@ -61,3 +61,7 @@
 - Source commit `10000e0c434b37632868535af7517e914ee8feda`: frame-driven lift, upper landing bridge, central removable window and gravity-driven breach sequence. Movement locked during scripted traversal.
 - Ten exact replacement checks and JavaScript function-body compilation passed. Prior CI: [{"id":52581267912,"status":"completed","conclusion":"success"}]. New CI: [{"id":52601513185,"status":"queued","conclusion":null}]. No full playthrough or local WebGL test performed.
 - Space connector unavailable; recent commit listing not verified. Geometry and collision continuity still require browser testing; scripted fall is not a physical enemy impact. Next: traversal regression tests, boss and class mechanics.
+
+## 2026-12-29 — traversal bounds and combat cadence
+- Source commit `f47f5a48fe46c1884c7fa58a822605c4805549f7`: constrain upper-floor movement to landing/deck, bound ground movement, raycast third-person camera against obstacles, enforce shot/melee cooldowns and disable attacks during scripted traversal or after victory.
+- Six exact replacement checks and JavaScript function-body compilation passed. No local browser or full playthrough test. Space connector and recent commit listing unavailable. Prior CI: [{"id":52601513185,"status":"completed","conclusion":"success"}]. Next: boss telegraph and class mechanics; verify traversal and camera in browser.
