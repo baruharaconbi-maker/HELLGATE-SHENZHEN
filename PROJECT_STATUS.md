@@ -65,3 +65,8 @@
 ## 2026-12-29 — traversal bounds and combat cadence
 - Source commit `f47f5a48fe46c1884c7fa58a822605c4805549f7`: constrain upper-floor movement to landing/deck, bound ground movement, raycast third-person camera against obstacles, enforce shot/melee cooldowns and disable attacks during scripted traversal or after victory.
 - Six exact replacement checks and JavaScript function-body compilation passed. No local browser or full playthrough test. Space connector and recent commit listing unavailable. Prior CI: [{"id":52601513185,"status":"completed","conclusion":"success"}]. Next: boss telegraph and class mechanics; verify traversal and camera in browser.
+
+
+## 2026-12-29 — boss attack cycle
+- Source commit `50017ac21fb54fe22e3d959cc39cf5401a18cd51`: approach, 1.1s windup with scale and toast telegraph, 4.5m radius damage, 1.6s recovery; removes boss contact damage. Parameters provisional.
+- Four exact replacement checks and JavaScript function-body compilation, including repository readback, passed. Prior commit f47f5a4 Chromium smoke run 52612385194 passed. Current CI: [{"id":52623667921,"status":"queued","conclusion":null}]. No full playthrough. Space connector unavailable; recent commit list not independently retrieved. Next: boss HUD, class abilities and traversal regression.
