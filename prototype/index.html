@@ -52,7 +52,7 @@ const breach=wall(-15.8,6,3, .35,3,5,glass);
 // courtyard and station forecourt
 floor(0,30,62,35);for(const x of [-28,28])officeBlock(x,28,8,26,18);
 for(const x of [-10,10])cube(x,.7,27,7,1.4,1.2,concrete);
-wall(0,2,47,14,4,.6,concrete);cube(0,3,46.65,5,.7,.1,mat(0x245f51),false);cube(0,1.1,52,.8,2.2,.8,glow,false);
+wall(-5,2,47,4,4,.6,concrete);wall(5,2,47,4,4,.6,concrete);cube(0,3,46.65,5,.7,.1,mat(0x245f51),false);cube(0,1.1,52,.8,2.2,.8,glow,false);
 // player, industrial demon-energy firearm
 const player=new THREE.Group();const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.38,.85,4,8),dark);torso.position.y=1.05;player.add(torso);const head=new THREE.Mesh(new THREE.SphereGeometry(.22,12,10),mat(0x8d806f));head.position.y=1.8;player.add(head);
 const weapon=new THREE.Group();const receiver=new THREE.Mesh(new THREE.BoxGeometry(.42,.42,1.35),metal);receiver.position.set(.42,1.25,-.48);weapon.add(receiver);const core=new THREE.Mesh(new THREE.CylinderGeometry(.18,.18,.65,12),glow);core.rotation.x=Math.PI/2;core.position.set(.42,1.34,-.5);weapon.add(core);for(const x of [.18,.66]){const rail=new THREE.Mesh(new THREE.BoxGeometry(.05,.06,1.25),concrete);rail.position.set(x,1.5,-.55);weapon.add(rail)}player.add(weapon);player.position.set(0,0,-54);scene.add(player);
@@ -69,7 +69,7 @@ addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyV')first=!first
 renderer.domElement.addEventListener('click',()=>{if(active&&!locked)renderer.domElement.requestPointerLock()});document.addEventListener('pointerlockchange',()=>locked=document.pointerLockElement===renderer.domElement);document.addEventListener('mousemove',e=>{if(locked){yaw-=e.movementX*.002;pitch=THREE.MathUtils.clamp(pitch-e.movementY*.002,-.9,.9)}});document.addEventListener('mousedown',e=>{if(e.button===0)attack()});
 function update(dt){if(!active)return;invuln=Math.max(0,invuln-dt);if(stage===0&&player.position.z>-46){stage=1;ui();toast('C座入口：电梯厅在前方')}
 const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw)),move=new THREE.Vector3();if(keys.KeyW)move.add(forward);if(keys.KeyS)move.sub(forward);if(keys.KeyA)move.sub(right);if(keys.KeyD)move.add(right);if(move.lengthSq()){move.normalize().multiplyScalar((keys.ShiftLeft?7.2:4.5)*dt);const next=player.position.clone().add(move);if(!moveBlocked(next))player.position.copy(next)}
-if(keys.Space&&grounded){vy=6;grounded=false}vy-=17*dt;player.position.y+=vy*dt;if(player.position.y<0){player.position.y=0;vy=0;grounded=true}
+if(keys.Space&&grounded){vy=6;grounded=false}vy-=17*dt;player.position.y+=vy*dt;const floorY=(stage===2||stage===3)?4.2:0;if(player.position.y<floorY){player.position.y=floorY;vy=0;grounded=true}
 for(const e of enemies.filter(e=>e.alive)){const d=player.position.clone().sub(e.g.position),dist=d.length();e.cd-=dt;if(dist<24&&dist>1.4){d.y=0;d.normalize();e.g.position.addScaledVector(d,dt*(e.type===2?1.15:2.0))}if(dist<1.7&&e.cd<=0&&invuln<=0){hp=Math.max(0,hp-(e.type===2?22:12));invuln=.8;ui();e.cd=1.2;if(hp<=0){active=false;toast('人员失联：刷新页面重新开始')}}}
 if(stage===2&&enemies.length&&enemies.every(e=>!e.alive)){stage=3;ui();spawn(1,11,4,-12,4);toast('会议室有动静：调查东侧房间')}
 if(stage===3&&enemies.filter(e=>e.alive).length===0&&player.position.x>7&&player.position.z<-9){stage=4;ui();toast('重型冲撞者击穿幕墙！');falling=true;setTimeout(()=>{player.position.set(0,0,13);falling=false;stage=5;ui();spawnBoss()},1600)}
