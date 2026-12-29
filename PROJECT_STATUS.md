@@ -56,3 +56,8 @@
 - Source commit `24e2e77df517d1c8c68abdb684a97f751a8dddac`: moved enemy spawns away from meeting table, aligned office floor to deck top (4.375m), added local alternate-angle steering, suppressed repeated action key events and stopped movement after completion.
 - Eight replacement assertions and JavaScript function-body compilation passed. Previous source commit 93ffa3f browser smoke CI run 52569115767 completed successfully; this is not a full playthrough or verification of the new commit.
 - Space connector unavailable in current tool set. Local steering is not full pathfinding; lift/breach remain scripted. Next: continuous lift and breach, boss and class mechanics.
+
+## 2026-12-29 — continuous traversal pass
+- Source commit `10000e0c434b37632868535af7517e914ee8feda`: frame-driven lift, upper landing bridge, central removable window and gravity-driven breach sequence. Movement locked during scripted traversal.
+- Ten exact replacement checks and JavaScript function-body compilation passed. Prior CI: [{"id":52581267912,"status":"completed","conclusion":"success"}]. New CI: [{"id":52601513185,"status":"queued","conclusion":null}]. No full playthrough or local WebGL test performed.
+- Space connector unavailable; recent commit listing not verified. Geometry and collision continuity still require browser testing; scripted fall is not a physical enemy impact. Next: traversal regression tests, boss and class mechanics.
