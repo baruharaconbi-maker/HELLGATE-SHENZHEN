@@ -42,3 +42,8 @@
 - Tests check page boot, intro/start transition, visible canvas, WebGL context, uncaught page errors, HUD, and input handlers.
 - This is a test harness committed to GitHub, NOT a passing browser test. CI has not yet been observed running; do not mark browser acceptance passed until a workflow run is inspected.
 - Commits: `6b47592`, `3f71065`, `f2fddc7`, `0c5a19d`.
+
+## 2026-12-29 — route blocker fixes
+- Source commit: 7d3820ce43c8c4f15d3545a5aab193ff755f8d33
+- Opened lobby entrance, aligned initial heading, gated lift interaction by proximity, placed lift exit on office deck, removed E-key boss/exit bypass, gated boss completion until spawn and death, required station threshold crossing, corrected third-person camera heading/pitch.
+- 11 source replacement assertions passed; not a JavaScript syntax or browser test. Browser acceptance remains pending. Space connector unavailable in this run. Elevator remains scripted; meeting room access and combat collision require further testing.
