@@ -1,0 +1,22 @@
+# Project status — CH01 C Tower Whitebox
+
+## 2026-12-29 iteration evidence
+- Added `prototype/index.html` to the private GitHub repository. Commit: `20fd8ddba84289934ba15fe7fc21646e68822b47`.
+- Added a real-time Three.js 3D scene with a contemporary office tower shell, entry lobby, elevator prop, second-floor office/meeting-room layout, courtyard, station forecourt, player capsule, HELLTECH heavy weapon, first/third-person camera toggle, movement/sprint/jump, hitscan firing, reload, melee, enemy chase/contact damage, objective states, and a scripted breach/fall beat.
+- Follow-up source correction committed: office-floor gravity height and open central station threshold. Commit: `fd5f39049e99a8f03d1a4319104eedd58abb087c`.
+- Source is now present in GitHub; this resolves the prior missing `prototype/index.html` repository path.
+
+## Validation boundaries
+- No browser/WebGL runtime was available in this execution, so browser playability is NOT verified.
+- No automated browser test, full playthrough, enemy navigation test, or performance test has been run.
+- The current implementation is an early programmable greybox. Elevator is currently a timed interaction/position shift, not a physically simulated elevator ride. The breach/fall is scripted. Enemy behavior is basic chase/contact damage, not four distinct polished AI archetypes. Boss logic and class-specific abilities remain incomplete.
+- Scene dimensions are gameplay placeholders, not measured Kexing C Tower reconstruction.
+- This is not L2.5 art acceptance and contains no production GLB assets.
+
+## Next highest-priority work
+1. Run browser smoke test and fix runtime errors.
+2. Replace timed elevator and scripted fall with robust trigger/collision sequences.
+3. Implement distinct crawler, pouncer, ambusher and heavy charger behaviors.
+4. Add boss state machine, health UI, weakpoint and win/lose/restart.
+5. Add class selector and differentiated Shieldbearer/Nailgun Hunter/Arcane Engineer abilities.
+6. Connect the full route through station threshold and verify a 5–10 minute playthrough.
