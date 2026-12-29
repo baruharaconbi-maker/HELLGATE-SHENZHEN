@@ -51,3 +51,8 @@
 ## 2026-12-29 — combat collision pass
 - Source commit `93ffa3f7b682d5cf393e04e82705b862704daba7`: obstacle-aware hitscan/melee, enemy collision checks, office spawn clearance, first-person body hiding, player yaw and station label correction.
 - Five source readback assertions: 5/5. Browser acceptance not verified; Space connector unavailable. Enemy navigation remains simple and may stall against walls. Next: navigation, lift and breach continuity, boss and class mechanics.
+
+## 2026-12-29 — office clearance and steering
+- Source commit `24e2e77df517d1c8c68abdb684a97f751a8dddac`: moved enemy spawns away from meeting table, aligned office floor to deck top (4.375m), added local alternate-angle steering, suppressed repeated action key events and stopped movement after completion.
+- Eight replacement assertions and JavaScript function-body compilation passed. Previous source commit 93ffa3f browser smoke CI run 52569115767 completed successfully; this is not a full playthrough or verification of the new commit.
+- Space connector unavailable in current tool set. Local steering is not full pathfinding; lift/breach remain scripted. Next: continuous lift and breach, boss and class mechanics.
