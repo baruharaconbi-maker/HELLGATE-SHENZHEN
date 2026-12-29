@@ -20,3 +20,14 @@
 4. Add boss state machine, health UI, weakpoint and win/lose/restart.
 5. Add class selector and differentiated Shieldbearer/Nailgun Hunter/Arcane Engineer abilities.
 6. Connect the full route through station threshold and verify a 5–10 minute playthrough.
+
+
+## Browser acceptance harness added — 2026-12-29
+- Added Playwright + Chromium WebGL smoke-test infrastructure:
+  - `package.json` with `test:browser`
+  - `playwright.config.js`
+  - `tests/whitebox.spec.js`
+  - `.github/workflows/browser-smoke.yml` (push / PR / manual workflow)
+- Tests check page boot, intro/start transition, visible canvas, WebGL context, uncaught page errors, HUD, and input handlers.
+- This is a test harness committed to GitHub, NOT a passing browser test. CI has not yet been observed running; do not mark browser acceptance passed until a workflow run is inspected.
+- Commits: `6b47592`, `3f71065`, `f2fddc7`, `0c5a19d`.
