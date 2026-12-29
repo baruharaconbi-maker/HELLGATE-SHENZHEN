@@ -47,3 +47,7 @@
 - Source commit: 7d3820ce43c8c4f15d3545a5aab193ff755f8d33
 - Opened lobby entrance, aligned initial heading, gated lift interaction by proximity, placed lift exit on office deck, removed E-key boss/exit bypass, gated boss completion until spawn and death, required station threshold crossing, corrected third-person camera heading/pitch.
 - 11 source replacement assertions passed; not a JavaScript syntax or browser test. Browser acceptance remains pending. Space connector unavailable in this run. Elevator remains scripted; meeting room access and combat collision require further testing.
+
+## 2026-12-29 — combat collision pass
+- Source commit `93ffa3f7b682d5cf393e04e82705b862704daba7`: obstacle-aware hitscan/melee, enemy collision checks, office spawn clearance, first-person body hiding, player yaw and station label correction.
+- Five source readback assertions: 5/5. Browser acceptance not verified; Space connector unavailable. Enemy navigation remains simple and may stall against walls. Next: navigation, lift and breach continuity, boss and class mechanics.
