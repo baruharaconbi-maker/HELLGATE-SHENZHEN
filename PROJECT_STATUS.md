@@ -70,3 +70,8 @@
 ## 2026-12-29 — boss attack cycle
 - Source commit `50017ac21fb54fe22e3d959cc39cf5401a18cd51`: approach, 1.1s windup with scale and toast telegraph, 4.5m radius damage, 1.6s recovery; removes boss contact damage. Parameters provisional.
 - Four exact replacement checks and JavaScript function-body compilation, including repository readback, passed. Prior commit f47f5a4 Chromium smoke run 52612385194 passed. Current CI: [{"id":52623667921,"status":"queued","conclusion":null}]. No full playthrough. Space connector unavailable; recent commit list not independently retrieved. Next: boss HUD, class abilities and traversal regression.
+
+
+## 2026-12-29 — boss HUD
+- Source commit `4bbd60f9162cdf53a1cdf7397690386f64f66fac`: live boss health bar, numeric health and attack phase, hidden outside boss encounter.
+- Six exact replacement assertions and JavaScript function-body compilation before and after commit passed. Prior CI run 52623667921 completed successfully. New CI: [{"id":52642448258,"status":"queued","conclusion":null}]. No local browser or full playthrough. Space connector unavailable; recent commit list not retrieved. Next: class abilities and traversal regression.
