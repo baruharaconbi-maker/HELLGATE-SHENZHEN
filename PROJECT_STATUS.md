@@ -75,3 +75,8 @@
 ## 2026-12-29 — boss HUD
 - Source commit `4bbd60f9162cdf53a1cdf7397690386f64f66fac`: live boss health bar, numeric health and attack phase, hidden outside boss encounter.
 - Six exact replacement assertions and JavaScript function-body compilation before and after commit passed. Prior CI run 52623667921 completed successfully. New CI: [{"id":52642448258,"status":"queued","conclusion":null}]. No local browser or full playthrough. Space connector unavailable; recent commit list not retrieved. Next: class abilities and traversal regression.
+
+
+## 2026-12-29 — selectable classes
+- Source commit `11eb0246805887c6dd1d56490565b106dfce9e0d`: intro class selector, distinct magazine and damage parameters, Q skills (4s shield immunity, hunter instant refill, engineer obstacle-aware 6m pulse), 12s shared cooldown and HUD. Provisional greybox parameters; no distinct character assets.
+- 12 exact replacement assertions and JavaScript function-body compilation before and after commit passed. Prior boss HUD Chromium smoke run 52642448258 completed successfully. New CI: [{"id":52659350166,"status":"queued","conclusion":null}]. No local browser or full playthrough. Recent commits independently retrieved; Space read/write tools unavailable. README remains stale. Next: class and traversal browser regression, enemy AI, full playthrough and tuning.
