@@ -48,6 +48,32 @@ wall(-12,5.7,-15,8,3,.18,glass);wall(-12,5.7,-7,8,3,.18,glass);wall(12,5.7,-15,8
 for(const x of [-12,12]){cube(x,5.05,-11,5,.18,2,deskMat);for(const dx of [-1.8,1.8])cube(x+dx,4.65,-11,.15,.8,.15,metal,false);for(const z of [-13,-9])cube(x,4.65,z,1.2,.9,.55,deskMat,false)}
 // office desks/cubicles
 for(const x of [-5,0,5])for(const z of [-4,3]){cube(x,5.05,z,3,.18,1.5,deskMat);cube(x,5.55,z,1.2,.7,.08,dark,false)}
+
+// --- Procedural L2.5 dressing: recognizable office infrastructure + restrained hell ecology ---
+const rust=mat(0x62594b),paper=mat(0xaaa28e),screen=mat(0x182321,.28,.35),rootMat=mat(0x382d29,.9),sacMat=new THREE.MeshStandardMaterial({color:0x56332e,roughness:.52,emissive:0x260b09,emissiveIntensity:.35});
+function detailBox(x,y,z,w,h,d,m){return cube(x,y,z,w,h,d,m,false)}
+// Ceiling strips, emergency fixtures, workstation clusters and meeting-room equipment.
+for(const z of [-20,-15,-10,-5,0,5]){detailBox(-5,7.85,z,3.4,.09,.22,metal);detailBox(-5,7.78,z,.9,.035,.12,mat(0x9a9a83));detailBox(5,7.85,z,3.4,.09,.22,metal);detailBox(5,7.78,z,.9,.035,.12,mat(0x9a9a83))}
+for(const x of [-13,13])for(const z of [-18,-12,-6,0,6]){detailBox(x,5.65,z,.75,1.15,.65,dark);detailBox(x,6.26,z,.82,.08,.72,metal);detailBox(x,5.72,z-.36,.56,.36,.025,screen)}
+for(const z of [-14,-8]){detailBox(-12,6.2,z,2.4,.08,.12,glow);detailBox(12,6.2,z,2.4,.08,.12,glow)}
+// Ceiling cable trays and fallen ceiling panels frame the narrow office route.
+for(const x of [-1.7,1.7])detailBox(x,7.45,-7,.12,.12,18,metal);
+for(const z of [-3,4])detailBox(-2.8,7.5,z,2.1,.08,1.1,concrete);
+// Organic growth is attached to existing columns and floor seams, not replacing the modern architecture.
+function tendril(points,r=.13){const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,28,r,7,false),rootMat);mesh.castShadow=true;scene.add(mesh)}
+tendril([[-15,.05,8],[-13,.3,5],[-12,.6,1],[-9,1,-3],[-8,1.8,-8]],.2);
+tendril([[15,.05,7],[13,.25,3],[11,.7,0],[9,1.2,-5],[8,2,-10]],.18);
+tendril([[-9,4.5,-24],[-8,5,-19],[-7,5.4,-15],[-5,5.6,-12]],.12);
+tendril([[9,4.5,-24],[8,5,-19],[7,5.4,-15],[5,5.6,-12]],.12);
+function sac(x,y,z,scale=1){const g=new THREE.Group();const body=new THREE.Mesh(new THREE.IcosahedronGeometry(.55,2),sacMat);body.scale.set(.85,1.25,.85);g.add(body);const core=new THREE.Mesh(new THREE.SphereGeometry(.16,12,10),glow);core.position.y=.12;g.add(core);g.position.set(x,y,z);g.scale.setScalar(scale);scene.add(g);return g}
+sac(-14,.8,5,1.2);sac(14,.7,-16,.9);sac(-7,5.1,-19,.7);
+for(let i=0;i<18;i++){const x=-14+Math.random()*28,z=12+Math.random()*32;const shard=detailBox(x,.18,z,.25+Math.random()*.5,.2+Math.random()*.55,.25+Math.random()*.6,i%3?concrete:rust);shard.rotation.set(Math.random()*.3,Math.random()*Math.PI,Math.random()*.4)}
+// Courtyard: damaged planters, dead street furniture, cable-fed infestation and practical work lights.
+for(const x of [-22,22]){detailBox(x,.7,28,5,1.4,2.4,concrete);for(let i=0;i<4;i++)detailBox(x-1.7+i*1.1,1.55,28,.08,.12,1.9,metal)}
+tendril([[-27,.1,20],[-23,.5,23],[-20,.8,27],[-18,1.1,32]],.24);
+tendril([[27,.1,34],[23,.4,31],[20,.8,28],[17,1.3,26]],.2);
+for(const x of [-8,8]){detailBox(x,3,38,.18,6,.18,metal);detailBox(x,5.8,38,.65,.12,.65,mat(0x8d8067))}
+
 // window wall / breach
 const breach=wall(0,6,10,4,3,.35,glass); 
 // courtyard and station forecourt
@@ -61,8 +87,19 @@ let yaw=Math.PI,pitch=0,first=false,active=false,locked=false,hp=100,ammo=30,kil
 const classes={shield:{name:"执盾人",mag:18,shot:1,melee:4},hunter:{name:"钉枪手",mag:36,shot:2,melee:2},engineer:{name:"引雷人",mag:24,shot:1,melee:3}};let role=classes.shield,skillCd=0;function skill(){if(!active||stage===6||liftMoving||falling||skillCd>0)return;skillCd=12;if(role===classes.shield){invuln=Math.max(invuln,4);toast("护盾：4秒免伤")}else if(role===classes.hunter){ammo=role.mag;shotCooldown=0;toast("快速装填")}else{for(const e of enemies.filter(e=>e.alive)){const a=player.position.clone().add(new THREE.Vector3(0,1,0)),b=e.g.position.clone().add(new THREE.Vector3(0,1,0)),d=b.clone().sub(a);if(d.length()<6&&!new THREE.Raycaster(a,d.clone().normalize(),0,d.length()).intersectObjects(obstacles).length){e.hp-=4;if(e.hp<=0){e.alive=false;scene.remove(e.g);kills++}}}toast("魔能脉冲")}ui()}function toast(s){const el=document.getElementById('toast');el.textContent=s;el.style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.opacity=0,1400)}
 function bossUI(){const e=enemies.find(e=>e.type===2&&e.alive);document.getElementById('bossHud').hidden=!e;if(!e)return;document.getElementById('bossHp').value=Math.max(0,e.hp);document.getElementById('bossValue').textContent=Math.max(0,e.hp)+' / 22';document.getElementById('bossPhase').textContent=({approach:'追击',windup:'危险：撤离',recover:'反击窗口'})[e.phase]||''}
 function ui(){bossUI();document.getElementById('hp').textContent=hp;document.getElementById('ammo').textContent=ammo;document.getElementById('kills').textContent=kills;document.getElementById('area').textContent=['科兴科学园 · C座入口','C座电梯厅','C座二层办公区','C座二层 · 会议室','园区中庭','高新中站入口','任务完成'][stage];document.getElementById('objective').textContent=['目标：进入C座并前往电梯','目标：乘坐电梯抵达二楼（靠近电梯按 E）','目标：清除二层办公区感染体','目标：清除会议室伏击者，再前往南侧中央窗户','目标：击败中庭Boss','目标：抵达高新中站入口并进入站内','任务完成：通道已建立'][stage]}
-function spawn(type,x,y,z,hpVal=3){const g=new THREE.Group();const shell=new THREE.Mesh(type===2?new THREE.DodecahedronGeometry(.85,1):new THREE.IcosahedronGeometry(type===1?.65:.7,1),type===2?metal:hell);shell.position.y=type===2?1.05:.8;g.add(shell);if(type===1){const jaw=new THREE.Mesh(new THREE.ConeGeometry(.25,.7,6),hell);jaw.position.set(0,1.6,0);g.add(jaw)}if(type===2){const plate=new THREE.Mesh(new THREE.BoxGeometry(1.5,.45,1.05),metal);plate.position.y=1.7;g.add(plate)}g.position.set(x,y,z);scene.add(g);enemies.push({g,type,hp:hpVal,alive:true,cd:1,phase:'approach',timer:0});return g}
-function waveOffice(){spawn(0,-5,4.375,-6,2);spawn(0,5,4.375,-6,2);spawn(1,12,4.375,-18,3)}
+function spawn(type,x,y,z,hpVal=3){
+ const g=new THREE.Group();const shellMat=type===2?metal:hell;
+ const body=new THREE.Mesh(type===2?new THREE.DodecahedronGeometry(.9,1):new THREE.IcosahedronGeometry(type===1?.62:.58,1),shellMat);body.position.y=type===2?1.12:.78;body.scale.set(type===2?1.35:1,type===0?.72:1.12,type===2?1.25:1);body.castShadow=true;g.add(body);
+ const core=new THREE.Mesh(new THREE.SphereGeometry(type===2?.27:.14,12,10),glow);core.position.set(0,type===2?1.25:.85,-.43);g.add(core);
+ const limbMat=mat(0x302d2a,.8,.1);
+ for(const side of [-1,1]){const limb=new THREE.Mesh(new THREE.CapsuleGeometry(type===2?.18:.1,type===2?.85:.5,3,6),limbMat);limb.position.set(side*(type===2?.78:.46),type===2?.85:.48,0);limb.rotation.z=side*.55;g.add(limb);
+  const claw=new THREE.Mesh(new THREE.ConeGeometry(.14,.42,6),shellMat);claw.position.set(side*(type===2?1.02:.62),.22,-.22);claw.rotation.x=-.8;g.add(claw)}
+ if(type===1||type===3){const jaw=new THREE.Mesh(new THREE.ConeGeometry(.24,.62,6),shellMat);jaw.position.set(0,1.55,-.15);jaw.rotation.x=-.35;g.add(jaw)}
+ if(type===2){const plate=new THREE.Mesh(new THREE.BoxGeometry(1.65,.5,1.2),metal);plate.position.y=1.8;g.add(plate);const horn=new THREE.Mesh(new THREE.ConeGeometry(.32,.9,6),metal);horn.position.set(0,2.1,-.8);horn.rotation.x=-.8;g.add(horn)}
+ if(type===3){const sacMesh=new THREE.Mesh(new THREE.SphereGeometry(.35,12,10),sacMat);sacMesh.position.set(0,1.15,.25);g.add(sacMesh)}
+ g.position.set(x,y,z);scene.add(g);enemies.push({g,type,hp:hpVal,alive:true,cd:1,phase:type===3?'ambush':'approach',timer:type===3?2:0,alert:false,home:new THREE.Vector3(x,y,z),attackRange:type===2?4.5:1.55});return g
+}
+function waveOffice(){spawn(0,-5,4.375,-6,3);spawn(0,5,4.375,-6,3);spawn(1,12,4.375,-18,4)}
 function spawnBoss(){if(bossSpawned)return;bossSpawned=true;spawn(2,0,0,23,22);toast('警告：重型目标进入中庭')}
 function bossTick(e,dt,dist){e.timer-=dt; if(e.phase==='approach'&&dist<5){e.phase='windup';e.timer=1.1;e.g.scale.setScalar(1.15);toast('重型目标蓄力：立即撤离！')}else if(e.phase==='windup'&&e.timer<=0){e.phase='recover';e.timer=1.6;e.g.scale.setScalar(1);if(dist<4.5&&invuln<=0){hp=Math.max(0,hp-30);invuln=.8;ui();if(hp===0){active=false;toast('人员失联：刷新页面重新开始')}}}else if(e.phase==='recover'&&e.timer<=0){e.phase='approach'}return e.phase!=='approach'}
 function moveBlocked(p){const v=new THREE.Vector3(p.x,p.y+1,p.z);return solids.some(b=>b.distanceToPoint(v)<.62)}
@@ -75,8 +112,8 @@ if(liftMoving){liftTime=Math.min(2.3,liftTime+dt);const t=liftTime/2.3;lift.posi
 const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw)),move=new THREE.Vector3();if(keys.KeyW)move.add(forward);if(keys.KeyS)move.sub(forward);if(keys.KeyA)move.sub(right);if(keys.KeyD)move.add(right);if(move.lengthSq()){move.normalize().multiplyScalar((keys.ShiftLeft?7.2:4.5)*dt);const next=player.position.clone().add(move);if(!moveBlocked(next)&&Math.abs(next.x)<43&&next.z>-57&&next.z<55&&(!(stage===2||stage===3)||(next.z>=-41.5&&next.z<=9.4&&(next.z>=-24||Math.abs(next.x)<1.6)&&Math.abs(next.x)<15.3)))player.position.copy(next)}
 if(keys.Space&&grounded){vy=6;grounded=false}vy-=17*dt;player.position.y+=vy*dt;const floorY=(stage===2||stage===3)?4.375:0;if(player.position.y<floorY){player.position.y=floorY;vy=0;grounded=true}
 }
-for(const e of enemies.filter(e=>e.alive)){const d=player.position.clone().sub(e.g.position),dist=d.length();e.cd-=dt;if(e.type===2&&bossTick(e,dt,dist))continue;if(dist<24&&dist>1.4){d.y=0;d.normalize();const next=e.g.position.clone().addScaledVector(d,dt*(e.type===2?1.15:2.0));if(!moveBlocked(next))e.g.position.copy(next);else{for(const a of [Math.PI/4,-Math.PI/4,Math.PI/2,-Math.PI/2]){const side=d.clone().applyAxisAngle(new THREE.Vector3(0,1,0),a);const alt=e.g.position.clone().addScaledVector(side,dt*(e.type===2?1.15:2.0));if(!moveBlocked(alt)){e.g.position.copy(alt);break}}}}if(e.type!==2&&dist<1.7&&e.cd<=0&&invuln<=0){hp=Math.max(0,hp-(e.type===2?22:12));invuln=.8;ui();e.cd=1.2;if(hp<=0){active=false;toast('人员失联：刷新页面重新开始')}}}
-if(stage===2&&enemies.length&&enemies.every(e=>!e.alive)){stage=3;ui();spawn(1,10,4.375,-13,4);toast('会议室有动静：调查东侧房间')}
+for(const e of enemies.filter(e=>e.alive))updateEnemyAI(e,dt);
+if(stage===2&&enemies.length&&enemies.every(e=>!e.alive)){stage=3;ui();spawn(3,10,4.375,-13,5);toast('会议室有动静：伏击者正在潜伏')}
 if(stage===3&&enemies.every(e=>!e.alive)&&Math.abs(player.position.x)<1.5&&player.position.z>8){stage=4;ui();toast('重型冲撞者击穿幕墙！');scene.remove(breach);const i=obstacles.indexOf(breach);if(i>=0){obstacles.splice(i,1);solids.splice(i,1)}falling=true;fallTime=0;vy=3;grounded=false;}
 if(stage===4&&!falling&&bossSpawned&&enemies.filter(e=>e.alive).length===0){stage=5;ui()}
 if(stage===5&&player.position.z>49&&Math.abs(player.position.x)<2.5){stage=6;ui()}
