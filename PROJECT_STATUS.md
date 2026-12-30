@@ -94,3 +94,13 @@
 - This is an actual code iteration committed to main, but NOT a claim of finished enemy navigation, animation polish, L2.5 acceptance, or full playthrough.
 - GitHub Actions runs triggered by this commit: browser smoke run 52664830072 and Pages deploy run 52664830040. At time of status update both were queued; results must be checked before calling them passed.
 - Current known limitations: AI navigation is local steering rather than navmesh/pathfinding; enemy animation is procedural/static mesh motion only; no imported GLB assets; browser interaction and combat balance still require real playthrough.
+
+
+## 2026-12-30｜V0.6 场景氛围制作迭代
+- 本轮以项目 Space 当前执行基线为准，优先推进场景氛围工作包；没有等待旧参考资料。用户明确本阶段先完成场景、基本角色和怪物呈现，暂不要求战斗交互。
+- 已修改 `prototype/index.html`，新增真实 Three.js 3D 场景构件：办公室吊顶喷淋/管线与桥架、破损吊顶板、工位桌椅/显示器、窗框竖梃、写字楼远景体块、湿地反射斑、污渍、损毁车辆、园区街道设施、地狱根系/矿化生长簇、灰烬粒子、低位雾效与局部实用灯光；调整色调映射、阴影和雾化。
+- 角色与怪物：保留当前玩家角色和已生成敌人实体，并为怪物增加轻微待机运动；本轮未制作正式角色/怪物模型，不宣称正式资产。
+- 代码提交：`c41c051337aaf57ad27b8a108b3dfe8464b4ed0a`（随后仓库自动工作流可能更新了状态提交；以对应文件历史为准）。
+- GitHub Actions 浏览器冒烟与 Pages 部署已触发，初查状态为 queued；尚未取得通过结果。浏览器运行、视觉质量、帧率均未验收。
+- 真实限制：无科兴科学园内部会议室及高新中站站厅的可靠测绘/完整影像时，相关不可见区域先采用明确标注的设计推演；不能伪称1:1实测复刻。当前构件是程序化场景资产，不是外部扫描模型或正式GLB。
+- 下一步：根据 CI 实际失败日志修复构建/运行问题；再针对C座室内、庭院、园区道路和地铁站分别做独立空间构件与光照/材质层，补足角色与敌人可辨识轮廓，最终再做视觉验收。
