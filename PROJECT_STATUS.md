@@ -80,3 +80,17 @@
 ## 2026-12-29 — selectable classes
 - Source commit `11eb0246805887c6dd1d56490565b106dfce9e0d`: intro class selector, distinct magazine and damage parameters, Q skills (4s shield immunity, hunter instant refill, engineer obstacle-aware 6m pulse), 12s shared cooldown and HUD. Provisional greybox parameters; no distinct character assets.
 - 12 exact replacement assertions and JavaScript function-body compilation before and after commit passed. Prior boss HUD Chromium smoke run 52642448258 completed successfully. New CI: [{"id":52659350166,"status":"queued","conclusion":null}]. No local browser or full playthrough. Recent commits independently retrieved; Space read/write tools unavailable. README remains stale. Next: class and traversal browser regression, enemy AI, full playthrough and tuning.
+
+
+## 2026-12-30 — procedural environment and enemy AI iteration
+- Source commit: 140cfb83479d86088edfbbbe5182b679f711e16e.
+- Added code-built L2.5 environment dressing in `prototype/index.html`: office ceiling light strips, workstation monitors/cable trays, damaged ceiling panels, floor debris, attached infestation tendrils, mineralized sacs with restrained HELLTECH cores, courtyard planters and practical work lights. These are procedural Three.js meshes/materials, not external concept images or production assets.
+- Replaced the single generic chase loop with distinct behavior states:
+  - Crawler: approach / bite recovery.
+  - Pouncer: telegraph / leap / recovery.
+  - Meeting-room ambusher: hidden / stalk / strike / retreat.
+  - Heavy target retains the boss windup / impact / recovery cycle.
+- Wave 1/2 durability increased slightly; meeting-room encounter now spawns the ambusher archetype.
+- This is an actual code iteration committed to main, but NOT a claim of finished enemy navigation, animation polish, L2.5 acceptance, or full playthrough.
+- GitHub Actions runs triggered by this commit: browser smoke run 52664830072 and Pages deploy run 52664830040. At time of status update both were queued; results must be checked before calling them passed.
+- Current known limitations: AI navigation is local steering rather than navmesh/pathfinding; enemy animation is procedural/static mesh motion only; no imported GLB assets; browser interaction and combat balance still require real playthrough.
