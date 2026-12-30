@@ -135,6 +135,66 @@ if(stage===3&&enemies.every(e=>!e.alive)&&Math.abs(player.position.x)<1.5&&playe
 if(stage===4&&!falling&&bossSpawned&&enemies.filter(e=>e.alive).length===0){stage=5;ui()}
 if(stage===5&&player.position.z>49&&Math.abs(player.position.x)<2.5){stage=6;ui()}
 player.rotation.y=yaw;torso.visible=!first;head.visible=!first;weapon.visible=!first;if(first){camera.position.set(player.position.x,player.position.y+1.55,player.position.z);camera.rotation.order='YXZ';camera.rotation.set(pitch,yaw,0)}else{const target=new THREE.Vector3(player.position.x+Math.sin(yaw)*5,player.position.y+2.8,player.position.z+Math.cos(yaw)*5);const anchor=player.position.clone().add(new THREE.Vector3(0,1.55,0));const offset=target.clone().sub(anchor);const distance=offset.length();const obstruction=new THREE.Raycaster(anchor,offset.normalize(),0,distance).intersectObjects(obstacles)[0];if(obstruction)target.copy(anchor).addScaledVector(offset,Math.max(.1,obstruction.distance-.25));camera.position.copy(target);camera.lookAt(player.position.x-Math.sin(yaw)*12,player.position.y+1.55+Math.tan(pitch)*12,player.position.z-Math.cos(yaw)*12)}}
+
+/* V0.6 atmosphere pass: grounded contemporary Shenzhen architecture, physically layered decay.
+   All scene dressing is real Three.js geometry/material, not a flat backdrop or concept-image plane. */
+scene.background=new THREE.Color(0x343b39);scene.fog=new THREE.FogExp2(0x343b39,.012);
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+sun.intensity=2.35;sun.color.setHex(0xb8c0b7);sun.position.set(-24,38,16);
+const fillLight=new THREE.DirectionalLight(0x71817d,.75);fillLight.position.set(22,16,-28);scene.add(fillLight);
+const hazeLight=new THREE.PointLight(0x8a3527,34,32,2);hazeLight.position.set(-10,5,-18);scene.add(hazeLight);
+const practical=new THREE.PointLight(0x9b8a69,18,22,2);practical.position.set(12,7,-5);scene.add(practical);
+const wetMat=new THREE.MeshStandardMaterial({color:0x252d2b,roughness:.19,metalness:.28});
+for(let i=0;i<13;i++){const x=-18+Math.random()*36,z=-24+Math.random()*55;const puddle=new THREE.Mesh(new THREE.CircleGeometry(.6+Math.random()*1.8,24),wetMat);puddle.rotation.x=-Math.PI/2;puddle.position.set(x,.012,z);puddle.scale.y=.45;scene.add(puddle)}
+const rustMat=mat(0x403b34,.72,.62),rubberMat=mat(0x171b19,.96),stainMat=mat(0x292b27,1);
+function pipeRun(a,b,r=.09,m=rustMat){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=B.clone().sub(A);const mesh=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),10),m);mesh.position.copy(A).add(B).multiplyScalar(.5);mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());mesh.castShadow=true;scene.add(mesh);return mesh}
+function ring(x,y,z,rx,rz,m){const o=new THREE.Mesh(new THREE.TorusGeometry(1,.055,8,28),m);o.position.set(x,y,z);o.rotation.x=Math.PI/2;o.scale.set(rx,rz,1);scene.add(o)}
+// Office service infrastructure: sprinkler mains, cable trays, AC trunking and damaged suspended ceiling.
+for(const z of [-22,-17,-12,-7,-2,3,8]){pipeRun([-14,7.45,z],[14,7.45,z],.07,rustMat);pipeRun([-14,7.25,z+.35],[14,7.25,z+.35],.035,metal)}
+for(const x of [-14,14]){pipeRun([x,4.5,-22],[x,7.5,8],.12,rustMat);for(const z of [-18,-6,6]){const valve=new THREE.Mesh(new THREE.TorusGeometry(.22,.045,8,16),metal);valve.position.set(x,6.9,z);valve.rotation.y=Math.PI/2;scene.add(valve)}}
+for(let i=0;i<12;i++){const x=-14+Math.random()*28,z=-22+Math.random()*30;const slab=cube(x,7.05,z,1.4+Math.random()*2,.12,.9+Math.random()*1.5,concrete,false);slab.rotation.z=(Math.random()-.5)*.18;slab.rotation.x=(Math.random()-.5)*.12}
+for(let i=0;i<20;i++){const x=-15+Math.random()*30,z=-22+Math.random()*36;const stain=new THREE.Mesh(new THREE.CircleGeometry(.25+Math.random()*.7,16),stainMat);stain.rotation.x=-Math.PI/2;stain.position.set(x,.006,z);stain.scale.set(1,.45,1);scene.add(stain)}
+// A believable office workstation kit: task chairs, monitor backs, desk legs and abandoned partitions.
+for(const x of [-12,-6,6,12])for(const z of [-18,-10,-2,6]){
+ const desk=cube(x,4.95,z,2.6,.12,1.25,deskMat,false);
+ for(const dx of [-1.12,1.12])for(const dz of [-.48,.48])cube(x+dx,4.45,z+dz,.07,1,.07,metal,false);
+ const monitor=cube(x,5.55,z-.38,.92,.65,.1,dark,false);monitor.rotation.x=-.08;
+ cube(x,5.2,z-.25,.16,.12,.42,metal,false);
+ const chair=new THREE.Group();const seat=new THREE.Mesh(new THREE.BoxGeometry(.65,.14,.62),rubberMat);seat.position.y=4.35;chair.add(seat);
+ const back=new THREE.Mesh(new THREE.BoxGeometry(.62,.8,.12),rubberMat);back.position.set(0,4.8,.25);chair.add(back);
+ const stem=new THREE.Mesh(new THREE.CylinderGeometry(.055,.07,.48,8),metal);stem.position.y=4.08;chair.add(stem);
+ chair.position.set(x+1.7,0,z+.2);chair.rotation.y=(Math.random()-.5)*.7;scene.add(chair)
+}
+// Window mullions and exterior Shenzhen business-park silhouettes: contemporary towers, no futuristic skyline.
+for(const side of [-1,1]){for(let z=-23;z<12;z+=3){cube(side*15.72,5.7,z,.16,3.1,.12,metal,false);cube(side*15.72,4.25,z,.2,.08,.18,metal,false)}}
+const skylineMat=mat(0x303a38,.9),windowMat=new THREE.MeshStandardMaterial({color:0x283431,roughness:.45,metalness:.35});
+for(let i=0;i<9;i++){const x=(i%2?1:-1)*(24+Math.random()*22),z=-34+Math.random()*52,w=5+Math.random()*7,h=18+Math.random()*28,d=6+Math.random()*8;
+ const tower=cube(x,h/2,z,w,h,d,skylineMat,false);
+ for(let y=3;y<h-2;y+=3.2){const band=cube(x,y,z-d/2-.015,w*.94,.055,.04,windowMat,false)}
+}
+// HELL ecology grows from structural joints: mineralized roots, vascular sacs, calcified plates.
+const veinMat=new THREE.MeshStandardMaterial({color:0x321d1a,roughness:.48,emissive:0x190604,emissiveIntensity:.55});
+const mineralMat=mat(0x55453d,.38,.48);
+function growthCluster(x,y,z,scale=1){const group=new THREE.Group();for(let i=0;i<7;i++){const h=.6+Math.random()*1.8;const shard=new THREE.Mesh(new THREE.ConeGeometry(.12+Math.random()*.2,h,5),mineralMat);shard.position.set((Math.random()-.5)*.9,h*.42,(Math.random()-.5)*.8);shard.rotation.z=(Math.random()-.5)*.6;group.add(shard)}
+ const sac=new THREE.Mesh(new THREE.SphereGeometry(.42,16,12),sacMat);sac.scale.set(.85,1.35,.85);sac.position.y=.55;group.add(sac);
+ const coreMesh=new THREE.Mesh(new THREE.SphereGeometry(.13,12,10),glow);coreMesh.position.set(0,.6,-.32);group.add(coreMesh);group.position.set(x,y,z);group.scale.setScalar(scale);scene.add(group)}
+growthCluster(-14,0,-19,1.5);growthCluster(14,4.375,-18,1.1);growthCluster(-15,0,8,1.25);growthCluster(13,0,34,1.8);
+tendril([-14,.15,-22],[-12,1,-20],[-11,2,-17],[-8,3,-15],.22);
+tendril([14,.1,-20],[12,1,-18],[10,2,-16],[8,4,-14],.18);
+tendril([-26,.1,25],[-22,.7,27],[-19,1.3,30],[-16,2,33],.25);
+// Destroyed parked vehicles and street furniture to sell a halted, abandoned business park.
+function wreck(x,z,rot=0){const g=new THREE.Group();const body=new THREE.Mesh(new THREE.BoxGeometry(2.1,.72,4.6),mat(0x343a37,.8,.35));body.position.y=.75;g.add(body);
+ const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.8,.72,2.1),glass);cabin.position.set(0,1.38,-.25);g.add(cabin);
+ for(const wx of [-1,1])for(const wz of [-1.45,1.45]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.2,12),rubberMat);wheel.rotation.z=Math.PI/2;wheel.position.set(wx, .42,wz);g.add(wheel)}
+ const hood=new THREE.Mesh(new THREE.BoxGeometry(2,.12,1.15),rustMat);hood.position.set(0,1.18,1.45);g.add(hood);g.position.set(x,0,z);g.rotation.y=rot;scene.add(g)}
+wreck(-19,25,.3);wreck(18,38,-.45);
+for(const x of [-25,25]){cube(x,1,31,1.1,2,.7,metal,false);cube(x,2.1,31,.5,.12,.5,mat(0x6c6558),false)}
+// Distant smoke columns and ground-level ash motes provide depth without a flat image backdrop.
+const ashGeo=new THREE.BufferGeometry(),ashPos=new Float32Array(420*3);for(let i=0;i<420;i++){ashPos[i*3]=-35+Math.random()*70;ashPos[i*3+1]=Math.random()*14;ashPos[i*3+2]=-35+Math.random()*90}ashGeo.setAttribute('position',new THREE.BufferAttribute(ashPos,3));
+const ash=new THREE.Points(ashGeo,new THREE.PointsMaterial({color:0xaaa99a,size:.045,transparent:true,opacity:.38}));scene.add(ash);
+function animateAtmosphere(t){ash.rotation.y=t*.000025;hazeLight.intensity=30+Math.sin(t*.0007)*5;for(const e of enemies){if(e.alive){e.g.rotation.z=Math.sin(t*.002+e.g.position.x)*.025;}}}
+
 let last=performance.now();function loop(t){requestAnimationFrame(loop);const dt=Math.min((t-last)/1000,.04);last=t;update(dt);bossUI();document.getElementById("classHud").textContent=role.name+" · Q "+(skillCd>0?Math.ceil(skillCd)+"秒":"就绪");renderer.render(scene,camera)}requestAnimationFrame(loop);
 document.getElementById('start').onclick=()=>{role=classes[document.getElementById('classSelect').value];ammo=role.mag;document.getElementById('intro').remove();active=true;ui();toast('进入战区')};
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
